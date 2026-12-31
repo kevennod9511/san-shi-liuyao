@@ -1,7 +1,25 @@
-# 东方三式与六爻极简排盘工作台 (`san-shi-liuyao-workbench`)
+<div align="center">
 
-> **Apple HIG Minimalist Offline Divination Workbench · Isomorphic CLI · Zero-Dependency MCP Server**
-> 大六壬（Da Liuren）· 时家奇门遁甲（Qimen Dunjia）· 六爻纳甲（Liuyao Najia）三合一极简离线排盘工作台 + 同构 CLI + 零依赖标准 MCP 服务。
+![东方术数开源工作台 · 大六壬 · 时家奇门 · 六爻纳甲](./assets/hero-banner.jpg)
+
+# 东方三式与六爻极简排盘工作台 (`san-shi-liuyao`)
+
+**大六壬 · 时家奇门遁甲 · 六爻纳甲 · 离线单文件 PWA · 同构 CLI · 零依赖 MCP Server**
+
+[![在线直开体验](https://img.shields.io/badge/在线直开体验-GitHub_Pages-2563EB?style=for-the-badge)](https://kevennod9511.github.io/san-shi-liuyao/)
+[![30秒全景演示短片](https://img.shields.io/badge/30秒全景演示短片-MP4_1080P-C81E3A?style=for-the-badge)](https://github.com/kevennod9511/ziwei-12base-trainer/releases/tag/v2.0.0)
+[![姊妹仓：紫微纯净排盘与盲练](https://img.shields.io/badge/姊妹仓-紫微斗数_·_盲练沙盘-7C3AED?style=for-the-badge)](https://github.com/kevennod9511/ziwei-12base-trainer)
+[![MIT License](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)](./LICENSE)
+
+</div>
+
+---
+
+## 📱 界面实拍画廊 / Live Preview
+
+![大六壬 · 时家奇门 · 六爻纳甲 实机三联展示](./assets/sanshi-mobile-showcase.jpg)
+
+> **30 秒四术数全景演示短片（紫微 · 奇门 · 大六壬 · 六爻）**：点击前往 [Release v2.0.0 观看 / 下载 MP4](https://github.com/kevennod9511/ziwei-12base-trainer/releases/tag/v2.0.0)
 
 ---
 
@@ -19,13 +37,13 @@
 
 ## 🌐 在线体验 / Live Demo (GitHub Pages PWA)
 
-> 手机端打开下方网址后，点击浏览器「分享 → 添加到主屏幕」即可像原生 App 一样全屏运行，右下角「术数快切」胶囊支持四门工具一键秒切：
+> 手机端打开下方网址后，点击浏览器「分享 → 添加到主屏幕」即可像原生 App 一样全屏运行，四门工具一键秒切：
 >
 > - 总门户：`https://kevennod9511.github.io/san-shi-liuyao/`
 > - 大六壬：`https://kevennod9511.github.io/san-shi-liuyao/liuren.html`
 > - 奇门遁甲：`https://kevennod9511.github.io/san-shi-liuyao/qimen-liuyao.html#qimen`
 > - 六爻纳甲：`https://kevennod9511.github.io/san-shi-liuyao/qimen-liuyao.html#liuyao`
-> - 紫微斗数（公开版联动）：`https://kevennod9511.github.io/ziwei-12base-trainer/`
+> - 紫微斗数（姊妹仓联动）：`https://kevennod9511.github.io/ziwei-12base-trainer/`
 
 ---
 
@@ -88,6 +106,7 @@ npm run test:mcp
 ```text
 san-shi-liuyao-workbench/
 ├── .github/workflows/pages.yml   # GitHub Pages 自动部署工作流
+├── assets/                       # README 轻量化实机展示图
 ├── docs/
 │   ├── index.html                # 纯静态三合一门户导航页
 │   ├── liuren.html               # 大六壬极简排盘工作台（带静态快切胶囊）
