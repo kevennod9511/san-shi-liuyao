@@ -7372,14 +7372,19 @@ function formatLiuyaoText(res) {
   document.addEventListener('click', function (e) { if (!root.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 
-  var lastY = window.scrollY || window.pageYOffset || 0;
-  var ticking = false;
-  function onScroll() {
-    ticking = false;
-    var y = window.scrollY || window.pageYOffset || 0;
-    if (root.classList.contains('is-open')) { lastY = y; return; }
-    var maxScroll = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
-    var dy = y - lastY;
+  var lastY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  function onScroll(ev) {
+    if (root.classList.contains('is-open')) return;
+    var target = ev && ev.target;
+    var isDoc = !target || target === document || target === window || target === document.documentElement || target === document.body;
+    var y = isDoc
+      ? (window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0)
+      : (target.scrollTop || 0);
+    var maxScroll = isDoc
+      ? Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - window.innerHeight)
+      : Math.max(0, (target.scrollHeight || 0) - (target.clientHeight || 0));
+    var prev = isDoc ? lastY : (target.__ossLastY || 0);
+    var dy = y - prev;
     if (y <= 36 || (maxScroll > 0 && y >= maxScroll - 24)) {
       root.classList.remove('is-receded');
     } else if (dy > 8 && y > 56) {
@@ -7387,11 +7392,11 @@ function formatLiuyaoText(res) {
     } else if (dy < -6) {
       root.classList.remove('is-receded');
     }
-    lastY = y;
+    if (isDoc) lastY = y;
+    else target.__ossLastY = y;
   }
-  window.addEventListener('scroll', function () {
-    if (!ticking) { ticking = true; window.requestAnimationFrame(onScroll); }
-  }, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
 
   // iOS Standalone PWA 同源原窗口切换
   try {
