@@ -1,0 +1,16 @@
+{
+  "name": "san-shi-liuyao-mcp",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js stdio JSON-RPC 2.0 MCP Server for Da Liuren (大六壬), Qimen Dunjia (时家奇门), and Liuyao Najia (六爻纳甲).",
+  "main": "index.js",
+  "bin": {
+    "san-shi-liuyao-mcp": "./index.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node ./index.js"
+  }
+}

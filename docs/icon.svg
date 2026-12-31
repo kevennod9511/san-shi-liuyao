@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" rx="38" fill="#17181c"/>
+  <rect x="28" y="28" width="58" height="58" rx="14" fill="#0071e3"/>
+  <rect x="94" y="28" width="58" height="58" rx="14" fill="#1d7a46"/>
+  <rect x="28" y="94" width="58" height="58" rx="14" fill="#5856d6"/>
+  <rect x="94" y="94" width="58" height="58" rx="14" fill="#c42830"/>
+  <g fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,PingFang SC,Microsoft YaHei,sans-serif" font-size="30" font-weight="800" text-anchor="middle" dominant-baseline="central">
+    <text x="57" y="58">壬</text>
+    <text x="123" y="58">奇</text>
+    <text x="57" y="124">爻</text>
+    <text x="123" y="124">紫</text>
+  </g>
+</svg>

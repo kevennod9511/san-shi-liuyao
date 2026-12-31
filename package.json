@@ -1,0 +1,30 @@
+{
+  "name": "san-shi-liuyao-workbench",
+  "version": "1.0.0",
+  "description": "Offline minimalist Da Liuren (大六壬), Qimen Dunjia (时家奇门), and Liuyao Najia (六爻纳甲) web workbench, isomorphic CLI, and zero-dependency MCP server.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "liuren-paipan": "./cli/liuren-paipan.js",
+    "qimen-liuyao": "./cli/qimen-liuyao.js",
+    "san-shi-liuyao-mcp": "./mcp-server/index.js"
+  },
+  "scripts": {
+    "mcp": "node ./mcp-server/index.js",
+    "test:mcp": "node ./scripts/test-mcp.js",
+    "liuren": "node ./cli/liuren-paipan.js",
+    "qimen-liuyao": "node ./cli/qimen-liuyao.js"
+  },
+  "keywords": [
+    "liuren",
+    "qimen-dunjia",
+    "liuyao",
+    "iching",
+    "mcp",
+    "model-context-protocol",
+    "chinese-metaphysics",
+    "zero-dependency"
+  ]
+}
