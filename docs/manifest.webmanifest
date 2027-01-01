@@ -1,7 +1,7 @@
 {
-  "name": "东方三式与六爻极简排盘工作台",
-  "short_name": "三式六爻",
-  "description": "大六壬 · 时家奇门 · 六爻纳甲纯离线随身排盘工作台",
+  "name": "东方五门术数极简排盘工作台",
+  "short_name": "东方术数",
+  "description": "四柱八字 · 大六壬 · 时家奇门 · 六爻纳甲纯离线随身排盘工作台",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -22,6 +22,19 @@
     }
   ],
   "shortcuts": [
+    {
+      "name": "四柱八字",
+      "short_name": "八字",
+      "description": "正统子平 · 格局调候与四级岁运",
+      "url": "./bazi.html",
+      "icons": [
+        {
+          "src": "./apple-touch-icon.png",
+          "sizes": "180x180",
+          "type": "image/png"
+        }
+      ]
+    },
     {
       "name": "大六壬",
       "short_name": "六壬",

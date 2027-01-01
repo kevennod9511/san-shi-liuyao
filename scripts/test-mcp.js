@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * scripts/test-mcp.js — 零依赖 MCP Server 自动化 JSON-RPC 2.0 握手与三大工具实测脚本
+ * scripts/test-mcp.js — 零依赖 MCP Server 自动化 JSON-RPC 2.0 握手与七大工具实测脚本
+ * 覆盖：liuren_paipan, qimen_paipan, liuyao_paipan, bazi_paipan, bazi_drilldown_pillar, bazi_drilldown_shensha, bazi_transit_analysis
  */
 'use strict';
 
@@ -67,7 +68,7 @@ function runSession(framing) {
       jsonrpc: '2.0',
       id: 1,
       method: 'initialize',
-      params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test-mcp', version: '1.0.0' } }
+      params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test-mcp', version: '2.0.0' } }
     });
     send({ jsonrpc: '2.0', method: 'notifications/initialized' });
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
@@ -98,6 +99,42 @@ function runSession(framing) {
         arguments: { mode: 'manual', lines: [7, 8, 9, 6, 7, 8], solar: '2026-12-31', hour: '15:30', topic: '求财', question: '测试六爻装卦' }
       }
     });
+    send({
+      jsonrpc: '2.0',
+      id: 6,
+      method: 'tools/call',
+      params: {
+        name: 'bazi_paipan',
+        arguments: { solar: '1984-02-20', hour: '14:00', gender: '男', targetYear: 2027 }
+      }
+    });
+    send({
+      jsonrpc: '2.0',
+      id: 7,
+      method: 'tools/call',
+      params: {
+        name: 'bazi_drilldown_pillar',
+        arguments: { solar: '1984-02-20', hour: '未', gender: '男', pillarKey: 'month' }
+      }
+    });
+    send({
+      jsonrpc: '2.0',
+      id: 8,
+      method: 'tools/call',
+      params: {
+        name: 'bazi_drilldown_shensha',
+        arguments: { solar: '1984-02-20', hour: '未', gender: '男', shenSha: '天乙贵人', pillarKey: 'hour' }
+      }
+    });
+    send({
+      jsonrpc: '2.0',
+      id: 9,
+      method: 'tools/call',
+      params: {
+        name: 'bazi_transit_analysis',
+        arguments: { solar: '1984-02-20', hour: '未', gender: '男', targetYear: 2027, targetMonthIndex: 1, targetDate: '2027-02-09' }
+      }
+    });
     child.stdin.end();
 
     child.on('close', (code) => {
@@ -119,7 +156,19 @@ async function main() {
     const list = res.get(2);
     assert(list && list.result && Array.isArray(list.result.tools), `[${framing}] tools/list failed`);
     const names = list.result.tools.map((t) => t.name).sort();
-    assert.deepStrictEqual(names, ['liuren_paipan', 'liuyao_paipan', 'qimen_paipan'], `[${framing}] unexpected tools: ${names}`);
+    assert.deepStrictEqual(
+      names,
+      [
+        'bazi_drilldown_pillar',
+        'bazi_drilldown_shensha',
+        'bazi_paipan',
+        'bazi_transit_analysis',
+        'liuren_paipan',
+        'liuyao_paipan',
+        'qimen_paipan'
+      ],
+      `[${framing}] unexpected tools: ${names}`
+    );
 
     const lr = res.get(3);
     assert(lr && lr.result && !lr.result.isError, `[${framing}] liuren_paipan error`);
@@ -136,7 +185,26 @@ async function main() {
     assert(ly.result.content[0].text.includes('六爻'), `[${framing}] liuyao text missing header`);
     assert(ly.result.structuredContent.data.yaoList.length === 6, `[${framing}] liuyao yaoList length != 6`);
 
-    console.log(`[PASS] MCP ${framing} framing: initialize + tools/list (3 tools) + liuren_paipan + qimen_paipan + liuyao_paipan`);
+    const bz = res.get(6);
+    assert(bz && bz.result && !bz.result.isError, `[${framing}] bazi_paipan error`);
+    assert.strictEqual(bz.result.structuredContent.pillars.map((p) => p.text).join(' '), '甲子 丙寅 甲申 辛未');
+    assert.strictEqual(bz.result.structuredContent.pattern.patternName, '建禄格');
+
+    const bp = res.get(7);
+    assert(bp && bp.result && !bp.result.isError, `[${framing}] bazi_drilldown_pillar error`);
+    assert.strictEqual(bp.result.structuredContent.focusKey, 'month');
+
+    const bs = res.get(8);
+    assert(bs && bs.result && !bs.result.isError, `[${framing}] bazi_drilldown_shensha error`);
+    assert.strictEqual(bs.result.structuredContent.title, '天乙贵人 · 时柱');
+
+    const bt = res.get(9);
+    assert(bt && bt.result && !bt.result.isError, `[${framing}] bazi_transit_analysis error`);
+    assert.strictEqual(bt.result.structuredContent.selectedLiuNian.year, 2027);
+    assert.strictEqual(bt.result.structuredContent.selectedLiuRi.date, '2027-02-09');
+    assert.strictEqual(bt.result.structuredContent.transit.levels.length, 4);
+
+    console.log(`[PASS] MCP ${framing} framing: initialize + tools/list (7 tools) + all 7 tools called & verified`);
   }
 }
 

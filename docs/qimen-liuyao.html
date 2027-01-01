@@ -1458,6 +1458,98 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 </head>
 <body>
+<!-- oss-suite-topbar -->
+<style id="ossSuiteBarStyle">
+  .oss-suite-bar {
+    position: relative;
+    z-index: 95;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .oss-suite-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    min-height: 36px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: hidden;
+  }
+  .oss-suite-track {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 2px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+  .oss-suite-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    color: #475569;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .oss-suite-pill:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .oss-suite-pill.is-active {
+    background: #ffffff;
+    color: var(--pill-c, #0f172a);
+    font-weight: 700;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.09);
+  }
+  .oss-suite-home {
+    display: none;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .oss-suite-home:hover { color: #0f172a; background: #f1f5f9; }
+  @media (min-width: 560px) {
+    .oss-suite-home { display: inline-flex; }
+    .oss-suite-pill { padding: 0 13px; font-size: 12.5px; }
+  }
+  @media (max-width: 399px) {
+    .oss-suite-inner { padding: 4px 6px; }
+    .oss-suite-track { gap: 2px; padding: 2px; }
+    .oss-suite-pill { padding: 0 9.5px; font-size: 11.5px; height: 25px; }
+  }
+  @media print { .oss-suite-bar { display: none !important; } }
+</style>
+<nav class="oss-suite-bar" id="ossSuiteBar" aria-label="五门术数快切">
+  <div class="oss-suite-inner">
+    <div class="oss-suite-track"><a class="oss-suite-pill" data-oss-suite="ziwei" style="--pill-c:#c42830;--pill-bg:rgba(196,40,48,0.10);" href="https://kevennod9511.github.io/ziwei-12base-trainer/">紫微</a><a class="oss-suite-pill" data-oss-suite="bazi" style="--pill-c:#1b7f4b;--pill-bg:rgba(27,127,75,0.11);" href="./bazi.html">八字</a><a class="oss-suite-pill" data-oss-suite="liuren" style="--pill-c:#0071e3;--pill-bg:rgba(0,113,227,0.10);" href="./liuren.html">六壬</a><a class="oss-suite-pill is-active" data-oss-suite="qimen" style="--pill-c:#0f766e;--pill-bg:rgba(15,118,110,0.10);" href="./qimen-liuyao.html#qimen">奇门</a><a class="oss-suite-pill" data-oss-suite="liuyao" style="--pill-c:#5856d6;--pill-bg:rgba(88,86,214,0.10);" href="./qimen-liuyao.html#liuyao">六爻</a></div>
+    <a class="oss-suite-home" href="./index.html">五门总门户 ↗</a>
+  </div>
+</nav>
 <div class="app-shell">
   <!-- 极简顶栏 -->
   <header class="topbar">
@@ -7270,12 +7362,12 @@ function formatLiuyaoText(res) {
     width: 18px; height: 18px; border-radius: 6px;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 11px; font-weight: 800;
-    background: rgba(29,122,70,0.10); color: #1d7a46;
+    background: rgba(15,118,110,0.10); color: #0f766e;
   }
   .oss-nav-caret { font-size: 10px; color: #86868b; transition: transform 0.18s ease; }
   .oss-nav-root.is-open .oss-nav-caret { transform: rotate(180deg); }
   .oss-nav-menu {
-    position: absolute; right: 0; bottom: 44px; width: 228px; padding: 6px;
+    position: absolute; right: 0; bottom: 44px; width: 232px; padding: 6px;
     border-radius: 16px; border: 1px solid rgba(0, 0, 0, 0.09);
     background: rgba(255, 255, 255, 0.96);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
@@ -7297,7 +7389,7 @@ function formatLiuyaoText(res) {
   }
   .oss-nav-portal:hover { text-decoration: underline; }
   .oss-nav-item {
-    display: flex; align-items: center; gap: 10px; padding: 8px 8px;
+    display: flex; align-items: center; gap: 10px; padding: 7.5px 8px;
     border-radius: 11px; text-decoration: none; color: #1d1d1f;
     -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     transition: background 0.12s ease;
@@ -7319,14 +7411,21 @@ function formatLiuyaoText(res) {
 <div class="oss-nav-root" id="ossNavRoot" data-oss-active="qimen">
   <div class="oss-nav-menu" id="ossNavMenu" role="menu" aria-label="术数页面切换">
     <div class="oss-nav-head">
-      <span>术数快切</span>
-      <a class="oss-nav-portal" href="./index.html">四宫格门户 ↗</a>
+      <span>五门快切</span>
+      <a class="oss-nav-portal" href="./index.html">五门总门户 ↗</a>
     </div>
     <a class="oss-nav-item" data-oss-key="ziwei" href="https://kevennod9511.github.io/ziwei-12base-trainer/">
       <span class="oss-nav-ic" style="background:rgba(196,40,48,0.10);color:#c42830;">紫</span>
       <span class="oss-nav-meta">
         <span class="oss-nav-name">紫微斗数</span>
-        <span class="oss-nav-sub">十二基本盘公开版</span>
+        <span class="oss-nav-sub">纯净排盘 · 十二基本盘</span>
+      </span>
+      <span class="oss-nav-ck" aria-hidden="true">›</span>
+    </a><a class="oss-nav-item" data-oss-key="bazi" href="./bazi.html">
+      <span class="oss-nav-ic" style="background:rgba(27,127,75,0.11);color:#1b7f4b;">平</span>
+      <span class="oss-nav-meta">
+        <span class="oss-nav-name">四柱八字</span>
+        <span class="oss-nav-sub">正统子平 · 格局调候</span>
       </span>
       <span class="oss-nav-ck" aria-hidden="true">›</span>
     </a><a class="oss-nav-item" data-oss-key="liuren" href="./liuren.html">
@@ -7337,7 +7436,7 @@ function formatLiuyaoText(res) {
       </span>
       <span class="oss-nav-ck" aria-hidden="true">›</span>
     </a><a class="oss-nav-item is-active" data-oss-key="qimen" href="./qimen-liuyao.html#qimen">
-      <span class="oss-nav-ic" style="background:rgba(29,122,70,0.10);color:#1d7a46;">奇</span>
+      <span class="oss-nav-ic" style="background:rgba(15,118,110,0.10);color:#0f766e;">奇</span>
       <span class="oss-nav-meta">
         <span class="oss-nav-name">奇门遁甲排局</span>
         <span class="oss-nav-sub">时家转盘 · 十干克应</span>
@@ -7423,15 +7522,15 @@ function formatLiuyaoText(res) {
     }
   } catch (_) {}
 
-  function syncDualTab() {
+  function syncDualTab(forcedKey) {
     var act = root.getAttribute('data-oss-active');
     if (act !== 'qimen' && act !== 'liuyao') return;
-    var isLy = location.hash === '#liuyao';
-    var key = isLy ? 'liuyao' : 'qimen';
+    var key = forcedKey || (location.hash === '#liuyao' ? 'liuyao' : 'qimen');
+    var isLy = key === 'liuyao';
     root.setAttribute('data-oss-active', key);
     var b = document.getElementById('ossNavBadge');
     var l = document.getElementById('ossNavLabel');
-    if (b) { b.textContent = isLy ? '爻' : '奇'; b.style.background = isLy ? 'rgba(88,86,214,0.10)' : 'rgba(29,122,70,0.10)'; b.style.color = isLy ? '#5856d6' : '#1d7a46'; }
+    if (b) { b.textContent = isLy ? '爻' : '奇'; b.style.background = isLy ? 'rgba(88,86,214,0.10)' : 'rgba(15,118,110,0.10)'; b.style.color = isLy ? '#5856d6' : '#0f766e'; }
     if (l) l.textContent = isLy ? '六爻' : '奇门';
     root.querySelectorAll('.oss-nav-item').forEach(function (el) {
       var m = el.getAttribute('data-oss-key') === key;
@@ -7439,8 +7538,18 @@ function formatLiuyaoText(res) {
       var ck = el.querySelector('.oss-nav-ck');
       if (ck) ck.textContent = m ? '✓' : '›';
     });
+    var suiteBar = document.getElementById('ossSuiteBar');
+    if (suiteBar) {
+      suiteBar.querySelectorAll('.oss-suite-pill').forEach(function (el) {
+        el.classList.toggle('is-active', el.getAttribute('data-oss-suite') === key);
+      });
+    }
   }
-  window.addEventListener('hashchange', syncDualTab);
+  window.addEventListener('hashchange', function () { syncDualTab(); });
+  var tabQm = document.getElementById('tabQimen');
+  var tabLy = document.getElementById('tabLiuyao');
+  if (tabQm) tabQm.addEventListener('click', function () { syncDualTab('qimen'); });
+  if (tabLy) tabLy.addEventListener('click', function () { syncDualTab('liuyao'); });
   syncDualTab();
 })();
 </script>

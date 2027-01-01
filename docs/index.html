@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="三式六爻">
+<meta name="apple-mobile-web-app-title" content="东方术数">
 <meta name="theme-color" content="#f5f5f7">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<title>东方三式与六爻极简排盘工作台 · 紫微 · 大六壬 · 奇门遁甲 · 六爻纳甲</title>
+<title>东方五门术数极简排盘工作台 · 紫微 · 四柱八字 · 大六壬 · 奇门遁甲 · 六爻纳甲</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
@@ -23,10 +23,12 @@
     --line-soft: rgba(0, 0, 0, 0.05);
     --red: #c42830;
     --red-soft: rgba(196, 40, 48, 0.09);
+    --jade: #1b7f4b;
+    --jade-soft: rgba(27, 127, 75, 0.10);
     --blue: #0071e3;
     --blue-soft: rgba(0, 113, 227, 0.09);
-    --green: #1d7a46;
-    --green-soft: rgba(29, 122, 70, 0.09);
+    --green: #0f766e;
+    --green-soft: rgba(15, 118, 110, 0.09);
     --purple: #5856d6;
     --purple-soft: rgba(88, 86, 214, 0.09);
   }
@@ -41,7 +43,7 @@
     touch-action: manipulation;
   }
   .wrap {
-    max-width: 920px;
+    max-width: 940px;
     margin: 0 auto;
     padding: calc(max(10px, env(safe-area-inset-top, 0px)) + 16px) 18px calc(68px + env(safe-area-inset-bottom, 0px));
   }
@@ -51,7 +53,7 @@
     gap: 12px 20px; padding-bottom: 22px; margin-bottom: 26px;
     border-bottom: 1px solid var(--line-soft);
   }
-  .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--blue); margin-bottom: 6px; }
+  .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--jade); margin-bottom: 6px; }
   h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
   .subtitle { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
   .clock-pill {
@@ -59,7 +61,7 @@
     border-radius: 999px; background: var(--surface); border: 1px solid var(--line-soft);
     font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap;
   }
-  .clock-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .clock-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--jade); }
   .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
   @media (min-width: 620px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
   .card {
@@ -75,25 +77,45 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.05), 0 14px 32px rgba(0,0,0,0.045);
   }
   .card:active { transform: scale(0.99); }
-  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card-featured {
+    background: linear-gradient(135deg, #f3faf6 0%, #ffffff 55%, #f6f9fe 100%);
+    border-color: rgba(27, 127, 75, 0.22);
+  }
+  @media (min-width: 620px) {
+    .card-featured {
+      grid-column: 1 / -1;
+      min-height: 172px;
+    }
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
   .ic {
     width: 44px; height: 44px; border-radius: 13px;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: 20px; font-weight: 800;
   }
   .ic-red { background: var(--red-soft); color: var(--red); }
+  .ic-jade { background: var(--jade-soft); color: var(--jade); }
   .ic-blue { background: var(--blue-soft); color: var(--blue); }
   .ic-green { background: var(--green-soft); color: var(--green); }
   .ic-purple { background: var(--purple-soft); color: var(--purple); }
+  .tag-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface); color: var(--ink-2); }
+  .tag-new { background: var(--jade-soft); color: var(--jade); }
   .title { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
-  .desc { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink-2); }
+  .desc { margin: 0; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .pill {
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+    background: rgba(255,255,255,0.85); border: 1px solid var(--line);
+    padding: 3px 9px; border-radius: 999px;
+  }
   .foot {
     margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line-soft);
     display: flex; align-items: center; justify-content: space-between;
     font-size: 12px; font-weight: 600; color: var(--muted);
   }
   .go { color: var(--blue); font-weight: 700; }
+  .go-jade { color: var(--jade); font-weight: 700; }
   .banner {
     margin-top: 26px; padding: 15px 17px; border-radius: 16px;
     background: var(--surface); border: 1px solid var(--line-soft);
@@ -107,9 +129,9 @@
 <main class="wrap">
   <header class="hero">
     <div>
-      <div class="eyebrow">SAN-SHI &amp; LIUYAO WORKBENCH · PWA READY</div>
-      <h1>东方三式与六爻极简排盘工作台</h1>
-      <p class="subtitle">纯白极简 · 100% 离线可用 · 手机「添加到主屏幕」即享原生全屏体验</p>
+      <div class="eyebrow">EASTERN METAPHYSICS WORKBENCH · FIVE ARTS · PWA READY</div>
+      <h1>东方五门术数极简排盘工作台</h1>
+      <p class="subtitle">紫微 · 四柱八字 · 大六壬 · 奇门遁甲 · 六爻纳甲 · 100% 离线单文件 · 三端内核同构</p>
     </div>
     <div class="clock-pill">
       <span class="clock-dot"></span>
@@ -117,7 +139,32 @@
     </div>
   </header>
 
-  <section class="grid" aria-label="术数排盘工具">
+  <section class="grid" aria-label="东方五门术数排盘工具">
+    <a class="card card-featured" href="./bazi.html">
+      <div>
+        <div class="top">
+          <div class="ic ic-jade">平</div>
+          <div class="tag-group">
+            <span class="tag tag-new">南子平 · 全新上线</span>
+            <span class="tag">1900–2100 分钟交节</span>
+          </div>
+        </div>
+        <h2 class="title">四柱八字 · 正统子平经典工作台</h2>
+        <p class="desc">天机式 8 列专业命盘与大白话深度解析合一：融合《子平真诠》月令十格成败推导、《穷通宝鉴》120 组寒暖调候核查、《滴天髓》天干根气与五行旺衰账本、四宫六亲画像、26 项传统神煞点词即解，以及 L1–L4 大运流年流月流日四级应期。</p>
+        <div class="pills">
+          <span class="pill">《子平真诠》十格推导</span>
+          <span class="pill">《穷通宝鉴》120 组调候</span>
+          <span class="pill">天干根气与五行账本</span>
+          <span class="pill">四宫六亲 · 26 项神煞</span>
+          <span class="pill">L1–L4 大运流年流月流日</span>
+        </div>
+      </div>
+      <div class="foot">
+        <span>日主五行主题联动 · 零外部依赖单文件</span>
+        <span class="go-jade">进入四柱八字 →</span>
+      </div>
+    </a>
+
     <a class="card" href="./liuren.html">
       <div>
         <div class="top">
@@ -129,7 +176,7 @@
       </div>
       <div class="foot">
         <span>月将加时 · 四课三传</span>
-        <span class="go">进入工作台 →</span>
+        <span class="go">进入大六壬 →</span>
       </div>
     </a>
 
@@ -167,20 +214,20 @@
       <div>
         <div class="top">
           <div class="ic ic-red">紫</div>
-          <span class="tag">公开联动</span>
+          <span class="tag">北紫微 · 姊妹仓联动</span>
         </div>
-        <h2 class="title">紫微斗数 · 十二基本盘沙盘</h2>
-        <p class="desc">十二基本盘一图多切、十天干四化投射与看图发散训练器（公开在线静态版，外网手机端一键互通）。</p>
+        <h2 class="title">紫微斗数 · 纯净排盘与十二基本盘</h2>
+        <p class="desc">文墨天机级 4×4 竖排四角留白命盘、五档时空四化、树状二级无损拆解与十二基本盘盲练沙盘，与八字一键互跳。</p>
       </div>
       <div class="foot">
-        <span>十二基本盘 · 四化发散</span>
-        <span class="go">前往紫微沙盘 →</span>
+        <span>北紫微 · 十二基本盘沙盘</span>
+        <span class="go">前往紫微工作台 →</span>
       </div>
     </a>
   </section>
 
   <footer class="banner">
-    <span>单文件离线 HTML，无外部 CDN 与统计追踪；排盘内核与仓库内 <code>cli/</code>、<code>mcp-server/</code> 100% 同构。</span>
+    <span>全部页面均为纯离线单文件 HTML，零外部 CDN 与统计追踪；排盘内核与仓库内 <code>cli/</code>、<code>mcp-server/</code> 7 大 AI 工具 100% 同构。</span>
     <span>MIT License · GitHub Pages PWA</span>
   </footer>
 </main>

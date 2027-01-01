@@ -1,23 +1,30 @@
 {
   "name": "san-shi-liuyao-workbench",
-  "version": "1.0.0",
-  "description": "Offline minimalist Da Liuren (大六壬), Qimen Dunjia (时家奇门), and Liuyao Najia (六爻纳甲) web workbench, isomorphic CLI, and zero-dependency MCP server.",
+  "version": "2.0.0",
+  "description": "Offline minimalist Four Pillars Bazi (正统子平四柱八字), Da Liuren (大六壬), Qimen Dunjia (时家奇门), and Liuyao Najia (六爻纳甲) web workbench, isomorphic CLI, and zero-dependency MCP server.",
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
   },
   "bin": {
+    "bazi-cli": "./cli/bazi-cli.js",
     "liuren-paipan": "./cli/liuren-paipan.js",
     "qimen-liuyao": "./cli/qimen-liuyao.js",
     "san-shi-liuyao-mcp": "./mcp-server/index.js"
   },
   "scripts": {
     "mcp": "node ./mcp-server/index.js",
+    "test": "node ./scripts/test-bazi.js && node ./scripts/test-mcp.js",
+    "test:bazi": "node ./scripts/test-bazi.js",
     "test:mcp": "node ./scripts/test-mcp.js",
+    "bazi": "node ./cli/bazi-cli.js",
     "liuren": "node ./cli/liuren-paipan.js",
     "qimen-liuyao": "node ./cli/qimen-liuyao.js"
   },
   "keywords": [
+    "bazi",
+    "four-pillars",
+    "chinese-astrology",
     "liuren",
     "qimen-dunjia",
     "liuyao",

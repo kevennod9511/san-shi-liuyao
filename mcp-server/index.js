@@ -2,10 +2,14 @@
 /**
  * mcp-server/index.js — 零外部依赖标准 stdio JSON-RPC 2.0 MCP Server
  *
- * 提供三大东方术数离线精准排盘工具：
- * 1. liuren_paipan — 大六壬排盘、九宗门三传、四课天地盘与神煞
- * 2. qimen_paipan  — 时家转盘奇门排局、九宫星门神仪与十干克应
- * 3. liuyao_paipan — 六爻纳甲摇卦/装卦、世应六亲、飞伏神与旺衰诊断
+ * 提供七大东方术数离线精准排盘工具：
+ * 1. liuren_paipan          — 大六壬排盘、九宗门三传、四课天地盘与神煞
+ * 2. qimen_paipan           — 时家转盘奇门排局、九宫星门神仪与十干克应
+ * 3. liuyao_paipan          — 六爻纳甲摇卦/装卦、世应六亲、飞伏神与旺衰诊断
+ * 4. bazi_paipan            — 正统子平四柱八字排盘、子平十格、穷通120组调候、滴天髓喜忌与岁运
+ * 5. bazi_drilldown_pillar  — 四柱八字指定柱位/十神/十二长生专项下钻拆解
+ * 6. bazi_drilldown_shensha — 四柱八字 26 项传统神煞按落柱与喜忌点词精解
+ * 7. bazi_transit_analysis  — 四柱八字 L1–L4 大运流年流月流日四级应期联动推演
  *
  * 协议兼容：
  * - MCP protocolVersion: 2025-03-26 / 2024-11-05
@@ -17,6 +21,7 @@
 const path = require('node:path');
 const LiurenEngine = require(path.join(__dirname, '..', 'cli', 'liuren-paipan.js'));
 const QimenLiuyaoEngine = require(path.join(__dirname, '..', 'cli', 'qimen-liuyao.js'));
+const BaziEngine = require(path.join(__dirname, '..', 'cli', 'bazi-engine.js'));
 
 if (process.stdout && typeof process.stdout.on === 'function') {
   process.stdout.on('error', (err) => {
@@ -26,15 +31,44 @@ if (process.stdout && typeof process.stdout.on === 'function') {
 
 const SERVER_INFO = {
   name: 'san-shi-liuyao-mcp',
-  version: '1.0.0'
+  version: '2.0.0'
 };
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'];
 
 // ============================================================================
-// 1. MCP Tools Schema 定义
+// 1. MCP Tools Schema 定义（7 大零依赖术数工具）
 // ============================================================================
 function buildToolDefinitions() {
+  const baziBaseBirthProps = {
+    solar: {
+      type: 'string',
+      description: '公历出生日期 YYYY-MM-DD（1900–2100），如 1984-02-20'
+    },
+    hour: {
+      type: 'string',
+      description: '出生时间或时辰，支持 HH:MM、0-23、或 子~亥/早子/晚子，如 14:00 或 未'
+    },
+    gender: {
+      type: 'string',
+      enum: ['男', '女'],
+      description: '命造性别：男 或 女'
+    },
+    useTrueSolar: {
+      type: 'boolean',
+      description: '可选：是否开启真太阳时（经度差 + 均时差）校正，默认 false'
+    },
+    longitude: {
+      type: 'number',
+      description: '可选：东经度数（默认 120.0），仅在 useTrueSolar 为 true 时生效'
+    },
+    lateZiMode: {
+      type: 'string',
+      enum: ['nextDay', 'sameDay'],
+      description: '可选：晚子时 23:00–24:00 口径，nextDay（默认正统晚子入次日）| sameDay（夜子同日柱）'
+    }
+  };
+
   return [
     {
       name: 'liuren_paipan',
@@ -190,6 +224,150 @@ function buildToolDefinitions() {
           }
         }
       }
+    },
+    {
+      name: 'bazi_paipan',
+      description:
+        '正统子平经典四柱八字离线精准排盘：基于分钟级立春与十二节交节切换年月柱，完整输出四柱干支、十神、地支藏干、十二长生、纳音、旬空、干支合冲刑害、《子平真诠》月令格局与成败救应、《穷通宝鉴》120组调候核查、《滴天髓》强弱喜忌与实岁节气起运大运流年。',
+      inputSchema: {
+        type: 'object',
+        required: ['solar'],
+        properties: {
+          ...baziBaseBirthProps,
+          targetYear: {
+            type: 'integer',
+            description: '可选：默认聚焦推演的流年年份，如 2027'
+          },
+          targetMonth: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: '可选：默认聚焦推演的节气流月序号（1=寅月立春起至12=丑月小寒起）'
+          },
+          targetMonthIndex: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: '可选：targetMonth 别名，1=寅月立春起至12=丑月小寒起'
+          },
+          targetDate: {
+            type: 'string',
+            description: '可选：默认聚焦推演的流日公历日期 YYYY-MM-DD，如 2027-02-09'
+          }
+        }
+      }
+    },
+    {
+      name: 'bazi_drilldown_pillar',
+      description:
+        '针对四柱八字的指定柱位（year/month/day/hour/dayun/liunian/liuyue/liuri）、指定十神或十二长生进行子平经典专项下钻拆解，返回零括号白话解读与折叠推导来源。',
+      inputSchema: {
+        type: 'object',
+        required: ['solar'],
+        properties: {
+          ...baziBaseBirthProps,
+          pillarKey: {
+            type: 'string',
+            enum: ['year', 'month', 'day', 'hour', 'dayun', 'liunian', 'liuyue', 'liuri'],
+            description: '可选：要下钻的柱位键名（默认 day）'
+          },
+          tenGod: {
+            type: 'string',
+            description: '可选：要下钻的十神名称（如 正官、七杀、食神、伤官、正印、偏印、正财、偏财、比肩、劫财）'
+          },
+          lifeStage: {
+            type: 'string',
+            description: '可选：要下钻的十二长生地势名称（如 长生、临官、帝旺、墓、绝）'
+          },
+          targetYear: {
+            type: 'integer',
+            description: '可选：当 pillarKey 为 dayun/liunian/liuyue/liuri 时指定流年年份'
+          },
+          targetMonth: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: '可选：当 pillarKey 为 liuyue/liuri 时指定节气流月（1–12）'
+          },
+          targetDate: {
+            type: 'string',
+            description: '可选：当 pillarKey 为 liuri 时指定流日公历日期 YYYY-MM-DD'
+          }
+        }
+      }
+    },
+    {
+      name: 'bazi_drilldown_shensha',
+      description:
+        '针对盘面出现的全量 26 项传统神煞（天乙贵人、太极贵人、天德贵人、月德贵人、德秀贵人、文昌贵人、福星贵人、国印贵人、天厨贵人、禄神、羊刃、驿马、华盖、咸池、将星、金舆、学堂、十恶大败、孤辰、寡宿、亡神、劫煞、空亡、伏吟、反吟、墓库）结合具体落柱（年/月/日/时/大运/流年/流月）与本盘喜忌输出零括号白话解说及古籍字根推导。',
+      inputSchema: {
+        type: 'object',
+        required: ['solar', 'shenSha'],
+        properties: {
+          ...baziBaseBirthProps,
+          shenSha: {
+            type: 'string',
+            description: '要查询解读的神煞名称，如 天乙贵人、驿马、十恶大败、亡神、空亡 等'
+          },
+          pillarKey: {
+            type: 'string',
+            enum: ['year', 'month', 'day', 'hour', 'dayun', 'liunian', 'liuyue', 'liuri'],
+            description: '可选：指定该神煞所落柱位；省略时自动定位盘面首个命中柱位'
+          },
+          targetYear: {
+            type: 'integer',
+            description: '可选：推演目标流年年份'
+          },
+          targetMonth: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: '可选：推演目标节气流月序号（1–12）'
+          },
+          targetDate: {
+            type: 'string',
+            description: '可选：推演目标流日公历日期 YYYY-MM-DD'
+          }
+        }
+      }
+    },
+    {
+      name: 'bazi_transit_analysis',
+      description:
+        '正统子平四级岁运应期联动推演：输入出生信息与目标流年（可选大运序号、节气流月与具体流日日期），实时重算大运、流年、12节气流月与逐日流日与原局的关系及对应事件量级推演。',
+      inputSchema: {
+        type: 'object',
+        required: ['solar'],
+        properties: {
+          ...baziBaseBirthProps,
+          daYunIdx: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 9,
+            description: '可选：指定第几步大运（0–9）；若省略则按 targetYear 自动匹配对应大运'
+          },
+          targetYear: {
+            type: 'integer',
+            description: '目标推演公历流年年份，如 2027'
+          },
+          targetMonth: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: '可选：目标推演的 12 节气流月序号（1=寅月立春起至12=丑月小寒起）'
+          },
+          targetMonthIndex: {
+            type: 'integer',
+            minimum: 1,
+            maximum: 12,
+            description: '可选：targetMonth 别名，目标推演节气流月序号（1–12）'
+          },
+          targetDate: {
+            type: 'string',
+            description: '可选：目标推演的流日公历日期 YYYY-MM-DD，如 2027-02-09'
+          }
+        }
+      }
     }
   ];
 }
@@ -228,7 +406,7 @@ function resolveBeijingDateTime(solar, hourInput, parseHourFn) {
 }
 
 // ============================================================================
-// 3. 三大工具执行器
+// 3. 七大工具执行器
 // ============================================================================
 function runLiurenTool(args) {
   const dt = resolveBeijingDateTime(args.solar, args.hour, LiurenEngine.parseHourInput);
@@ -268,9 +446,12 @@ function runLiurenTool(args) {
   delete data.earthUnder;
 
   return {
-    tool: 'liuren_paipan',
-    summary: plainText,
-    data
+    text: plainText,
+    structuredContent: {
+      tool: 'liuren_paipan',
+      summary: plainText,
+      data
+    }
   };
 }
 
@@ -286,9 +467,12 @@ function runQimenTool(args) {
   });
   const plainText = QimenLiuyaoEngine.formatQimenText(res);
   return {
-    tool: 'qimen_paipan',
-    summary: plainText,
-    data: res
+    text: plainText,
+    structuredContent: {
+      tool: 'qimen_paipan',
+      summary: plainText,
+      data: res
+    }
   };
 }
 
@@ -320,16 +504,89 @@ function runLiuyaoTool(args) {
   const res = QimenLiuyaoEngine.castLiuyao(opts);
   const plainText = QimenLiuyaoEngine.formatLiuyaoText(res);
   return {
-    tool: 'liuyao_paipan',
-    summary: plainText,
-    data: res
+    text: plainText,
+    structuredContent: {
+      tool: 'liuyao_paipan',
+      summary: plainText,
+      data: res
+    }
+  };
+}
+
+function runBaziPaipanTool(args) {
+  const chart = BaziEngine.paipan(args);
+  return {
+    text: JSON.stringify(chart, null, 2),
+    structuredContent: chart
+  };
+}
+
+function runBaziDrilldownPillarTool(args) {
+  const chart = BaziEngine.paipan(args);
+  const result = args.lifeStage
+    ? BaziEngine.drilldownLifeStage(chart, args.lifeStage, args.pillarKey)
+    : (args.tenGod
+      ? BaziEngine.drilldownTenGod(chart, args.tenGod)
+      : BaziEngine.drilldownPillar(chart, args.pillarKey || 'day'));
+  return {
+    text: JSON.stringify(result, null, 2),
+    structuredContent: result
+  };
+}
+
+function runBaziDrilldownShenshaTool(args) {
+  const chart = BaziEngine.paipan(args);
+  const result = BaziEngine.drilldownShenSha(chart, args.shenSha, args.pillarKey);
+  return {
+    text: JSON.stringify(result, null, 2),
+    structuredContent: result
+  };
+}
+
+function runBaziTransitAnalysisTool(args) {
+  let chart = BaziEngine.paipan(args);
+  const dyIdx = Number.isInteger(args.daYunIdx) ? args.daYunIdx : chart.selectedDaYunIdx;
+  const yr = Number.isInteger(args.targetYear) ? args.targetYear : chart.selectedLiuNian.year;
+  const reqMonth = args.targetMonthIndex !== undefined ? args.targetMonthIndex : args.targetMonth;
+  let moIdx = Number.isInteger(reqMonth) ? reqMonth - 1 : (chart.selectedLiuYue ? chart.selectedLiuYue.monthIndex - 1 : null);
+  const targetDate = typeof args.targetDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(args.targetDate.trim())
+    ? args.targetDate.trim()
+    : null;
+  if (targetDate && moIdx === null) {
+    const m = chart.liuYueList.findIndex((ly) => targetDate >= ly.startDate && targetDate < ly.endDate);
+    if (m >= 0) moIdx = m;
+  }
+  chart = BaziEngine.switchTransit(chart, dyIdx, yr, moIdx, targetDate);
+  const payload = {
+    meta: chart.meta,
+    luck: {
+      direction: chart.luck.direction,
+      startAgeText: chart.luck.startAgeText,
+      startLuckDate: chart.luck.startLuckDate
+    },
+    selectedDaYun: chart.selectedDaYun,
+    selectedLiuNian: chart.selectedLiuNian,
+    selectedLiuYue: chart.selectedLiuYue,
+    selectedLiuRi: chart.selectedLiuRi,
+    liuYueList: chart.liuYueList,
+    liuRiList: chart.liuRiList,
+    transit: chart.transit
+  };
+  return {
+    text: JSON.stringify(payload, null, 2),
+    structuredContent: payload
   };
 }
 
 function executeTool(name, args) {
-  if (name === 'liuren_paipan') return runLiurenTool(args || {});
-  if (name === 'qimen_paipan') return runQimenTool(args || {});
-  if (name === 'liuyao_paipan') return runLiuyaoTool(args || {});
+  const a = args || {};
+  if (name === 'liuren_paipan') return runLiurenTool(a);
+  if (name === 'qimen_paipan') return runQimenTool(a);
+  if (name === 'liuyao_paipan') return runLiuyaoTool(a);
+  if (name === 'bazi_paipan') return runBaziPaipanTool(a);
+  if (name === 'bazi_drilldown_pillar') return runBaziDrilldownPillarTool(a);
+  if (name === 'bazi_drilldown_shensha') return runBaziDrilldownShenshaTool(a);
+  if (name === 'bazi_transit_analysis') return runBaziTransitAnalysisTool(a);
   throw new Error(`未知工具: ${name}`);
 }
 
@@ -415,10 +672,10 @@ function handleJsonRpcMessage(msg) {
         content: [
           {
             type: 'text',
-            text: output.summary
+            text: output.text
           }
         ],
-        structuredContent: output,
+        structuredContent: output.structuredContent,
         isError: false
       });
     } catch (err) {
