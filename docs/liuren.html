@@ -1325,6 +1325,55 @@ body[data-step="chart"] .lr-stage-input { display: none; }
   .lr-shichen-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .lr-huoshi-slot { grid-column: span 2; }
 }
+.lr-ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface, #f8fafc);
+}
+.lr-ai-bar-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.lr-ai-bar-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.lr-ai-copy-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, rgba(15, 23, 42, 0.16));
+  background: #ffffff;
+  color: var(--ink-1, #111827);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.lr-ai-copy-btn:hover {
+  border-color: #0071e3;
+  color: #0071e3;
+  background: rgba(0, 113, 227, 0.06);
+}
+.lr-ai-copy-btn.is-copied {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  color: #15803d;
+}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -1588,6 +1637,13 @@ body[data-step="chart"] .lr-stage-input { display: none; }
         <div class="lr-sike" id="siKeGrid" aria-label="四课"></div>
       </div>
       <div class="lr-board" id="boardGrid" aria-label="天地盘十二宫"></div>
+    </div>
+
+    <div class="lr-ai-bar" id="lrAiBar">
+      <span class="lr-ai-bar-lbl">问盘工具</span>
+      <div class="lr-ai-bar-acts">
+        <button type="button" class="lr-ai-copy-btn" id="btnCopyLrAiPrompt">复制问盘</button>
+      </div>
     </div>
 
     <!-- 唯一清爽无框阅读区 + iOS 4 段联动槽 -->
@@ -6564,6 +6620,43 @@ body[data-step="chart"] .lr-stage-input { display: none; }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAllModals();
     });
+
+    function buildLiurenAiPayload() {
+      if (!state.chart) return null;
+      const chart = state.chart;
+      const chartContext = LR.formatPlainText(chart);
+      const guide = '以上是已严格核准的大六壬课盘账本（含四课、三传、天地盘、九宗门、直指课体与毕法赋命中），无需重新排盘。请严格按正统大六壬理法，用平实客观的大白话帮我重点推演：1. 发用初传与三传走势的吉凶定性；2. 日干（我方）与日支（对方/事体）主客强弱与关键阻力；3. 事态推进节奏、应期节点与当下最稳妥的应对策略。';
+      const p = chart.pillars;
+      const title = `${p.day.text}日 ${chart.yuejiangBranchName}将加${chart.zhanShiName}时 · ${chart.derivation.zongmen}`;
+      const chartKey = `liuren|${chart.calendar.effectiveDateTime || chart.calendar.inputDateTime}|${chart.yuejiangBranchName}|${chart.zhanShiName}|${chart.guiren.dayNightLabel}|${chart.question || ''}`;
+      return {
+        art: 'liuren',
+        artLabel: '大六壬',
+        title,
+        chartKey,
+        chartContext,
+        promptText: `${chartContext}\n\n${guide}`
+      };
+    }
+
+    $('btnCopyLrAiPrompt').addEventListener('click', async () => {
+      const payload = buildLiurenAiPayload();
+      if (!payload) return;
+      try {
+        await navigator.clipboard.writeText(payload.promptText);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = payload.promptText; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      toast('已复制问盘提示词');
+      const btn = $('btnCopyLrAiPrompt');
+      btn.classList.add('is-copied');
+      btn.textContent = '已复制 ✓';
+      setTimeout(() => { btn.classList.remove('is-copied'); btn.textContent = '复制问盘'; }, 1800);
+    });
+
+    window.__getChartAiPrompt = buildLiurenAiPayload;
   }
 
   init();

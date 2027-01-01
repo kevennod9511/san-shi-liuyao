@@ -1453,14 +1453,76 @@
     padding: 18px 18px 16px;
     border-left: 3.5px solid var(--dm-color);
   }
+  .summary-kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 6px;
+  }
   .summary-kicker {
     font-size: var(--fs-sm);
     font-weight: 700;
     color: var(--dm-color);
-    margin: 0 0 6px;
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+  .summary-kicker-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ai-copy-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: #ffffff;
+    color: var(--ink-1);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .ai-copy-btn:hover {
+    background: var(--soft);
+    border-color: var(--dm-color);
+    color: var(--dm-color);
+  }
+  .ai-copy-btn.is-copied {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    color: #15803d;
+  }
+  .bazi-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 10px);
+    background: rgba(17, 24, 39, 0.92);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 400;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    white-space: nowrap;
+  }
+  .bazi-toast.is-show {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
   .summary-headline {
     margin: 0 0 10px;
@@ -8532,7 +8594,12 @@
     const isAct = (k) => state.focus && state.focus.type === 'overview' && state.focus.key === k ? ' is-active' : '';
 
     summaryCard.innerHTML = `
-      <p class="summary-kicker">命局总论</p>
+      <div class="summary-kicker-row">
+        <p class="summary-kicker">命局总论</p>
+        <div class="summary-kicker-actions">
+          <button type="button" class="ai-copy-btn" id="btnCopyBaziAiPrompt">复制问盘</button>
+        </div>
+      </div>
       <h2 class="summary-headline">${esc(s.headline)}</h2>
       <p class="plain-para">${esc(s.plainText)}</p>
       <div class="summary-kv-row">
@@ -9213,6 +9280,159 @@
     renderTreeSections();
     drilldownCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  // ==================== 一键「复制问盘」结构化账本与统一钩子 ====================
+  let _baziToastTimer = null;
+  function showBaziToast(msg) {
+    let el = document.getElementById('baziToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'baziToast';
+      el.className = 'bazi-toast';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(_baziToastTimer);
+    _baziToastTimer = setTimeout(() => el.classList.remove('is-show'), 2200);
+  }
+
+  function buildBaziAiPayload() {
+    const c = state.chart;
+    if (!c) return null;
+    const sec02 = (c.sections || []).find(s => s.id === 'sec-02') || {};
+    const sec03 = (c.sections || []).find(s => s.id === 'sec-03') || {};
+    const sec04 = (c.sections || []).find(s => s.id === 'sec-04') || {};
+    const gzStr = c.pillars.map(p => p.text).join(' ');
+    const lines = [];
+    lines.push('【四柱八字正统子平排盘账本】');
+    lines.push(`命造：${c.meta.gender}造 ｜ 公历：${c.meta.solarInput}${c.meta.useTrueSolar ? `（真太阳时 ${c.meta.effectiveTime || ''}，东经${c.meta.longitude}°）` : ''} ｜ 晚子口径：${state.lateZiMode === 'sameDay' ? '夜子同日柱' : '晚子入次日'}`);
+    lines.push(`节气：${c.meta.curJie.name} ${c.meta.curJie.timeCN || c.meta.curJie.time} ～ ${c.meta.nextJie.name} ${c.meta.nextJie.timeCN || c.meta.nextJie.time}`);
+    lines.push(`四柱：${gzStr}（日主：${c.pillars[2].gan}${c.pillars[2].ganWx}，月令：${c.pillars[1].zhi}）`);
+    lines.push('');
+    lines.push('一、四柱干支、藏干十神与神煞');
+    c.pillars.forEach(p => {
+      const hiddenTxt = (p.hiddenStems || []).map(h => `${h.gan}${h.tenGod}`).join('、') || '无';
+      const ssTxt = (p.shenSha || []).join('、') || '无';
+      lines.push(`- ${p.title}：${p.text}｜天干十神：${p.tenGod}｜藏干：${hiddenTxt}｜长生：${p.lifeStage || '—'}｜纳音：${p.naYin || '—'}｜空亡：${p.xunKong || '—'}｜神煞：${ssTxt}`);
+    });
+    lines.push('');
+    lines.push('二、月令格局、气候调候与喜忌');
+    lines.push(`- 格局：${c.pattern.patternName}（${c.pattern.statusLabel}）`);
+    if (c.pattern.reason || c.pattern.plainReason || c.overallSummary.headline) {
+      lines.push(`- 定格总论：${c.overallSummary.headline} — ${c.overallSummary.plainText}`);
+    }
+    lines.push(`- 穷通调候：${c.qiongtong.climate}${c.qiongtong.prescription ? `｜调候要点：${c.qiongtong.prescription}` : ''}`);
+    lines.push(`- 喜用五行：${(c.favorableInfo.favorable || []).join('、') || '—'} ｜ 忌避五行：${(c.favorableInfo.unfavorable || []).join('、') || '—'}`);
+
+    if (Array.isArray(sec02.stemRootCards) && sec02.stemRootCards.length) {
+      lines.push('');
+      lines.push('三、四干根气实力');
+      sec02.stemRootCards.forEach(r => {
+        lines.push(`- ${r.pillarTitle}${r.gan}（${r.tenGod}）：${r.rootTier} · ${r.powerLabel} — ${r.plainLine}`);
+      });
+    }
+    if (Array.isArray(sec02.wxLedger) && sec02.wxLedger.length) {
+      lines.push('');
+      lines.push('四、五行旺相休囚与分布');
+      sec02.wxLedger.forEach(row => {
+        lines.push(`- ${row.wx}[${row.seasonState}]：${row.tenGodRole} · ${row.countText} · ${row.isMissing ? '缺项' : row.favRole}`);
+      });
+    }
+    if (Array.isArray(sec03.palaceCards) && sec03.palaceCards.length) {
+      lines.push('');
+      lines.push('五、四宫六亲重点');
+      sec03.palaceCards.forEach(fp => {
+        lines.push(`- ${fp.palaceTitle}（${fp.ageRange} · ${fp.pillarText}）：${(fp.paragraphs || [])[0] || ''}`);
+      });
+    }
+    const natalRels = (sec04.natalRelationCards && sec04.natalRelationCards.length)
+      ? sec04.natalRelationCards.map(r => `${r.name}（${r.palaceLink}：${r.mechanism}）`)
+      : (c.natalRelations || []).map(r => r.name);
+    const transitRels = (sec04.transitRelationCards && sec04.transitRelationCards.length)
+      ? sec04.transitRelationCards.map(r => `${r.name}（${r.palaceLink}：${r.mechanism}）`)
+      : (c.transitRelations || []).map(r => r.name);
+    lines.push('');
+    lines.push('六、合冲刑害');
+    lines.push(`- 原局：${natalRels.length ? natalRels.join('；') : '四柱静稳无明显冲刑'}`);
+    if (transitRels.length) lines.push(`- 岁运引动：${transitRels.join('；')}`);
+
+    lines.push('');
+    lines.push('七、当前选中大运、流年、流月、流日');
+    if (c.selectedDaYun) {
+      lines.push(`- 大运：${c.selectedDaYun.text}（${c.selectedDaYun.startAge}–${c.selectedDaYun.endAge}岁，${c.selectedDaYun.startYear}–${c.selectedDaYun.endYear}年，十神：${c.selectedDaYun.tenGod || '—'}）`);
+    }
+    if (c.selectedLiuNian) {
+      lines.push(`- 流年：${c.selectedLiuNian.year}年 ${c.selectedLiuNian.text}（${c.selectedLiuNian.age}岁，十神：${c.selectedLiuNian.tenGod || '—'}）`);
+    }
+    if (c.selectedLiuYue) {
+      lines.push(`- 流月：${c.selectedLiuYue.jieName}月 ${c.selectedLiuYue.text}（${c.selectedLiuYue.startDate}起，十神：${c.selectedLiuYue.tenGod || '—'}）`);
+    }
+    if (c.selectedLiuRi) {
+      lines.push(`- 流日：${c.selectedLiuRi.date} ${c.selectedLiuRi.text}（十神：${c.selectedLiuRi.tenGod || '—'}）`);
+    }
+
+    const chartContext = lines.join('\n');
+    const guide = '以上是已严格核准的正统子平四柱排盘账本，无需重新排盘。请严格按《子平真诠》《穷通宝鉴》《滴天髓》正统理法，用平实客观的大白话帮我重点推演：1. 原局格局成败、核心财官印食亮点与硬伤；2. 当前所选大运与流年（含流月/流日）的现实应事节奏与风险点；3. 结合命局喜忌给出可落地的务实进退建议。';
+    const title = `${c.meta.gender}造 · ${gzStr} · ${c.pattern.patternName}`;
+    const chartKey = [
+      'bazi', c.meta.gender, c.meta.solarInput, gzStr,
+      c.selectedDaYun ? c.selectedDaYun.text : '',
+      c.selectedLiuNian ? c.selectedLiuNian.year : '',
+      c.selectedLiuYue ? c.selectedLiuYue.monthIndex : '',
+      c.selectedLiuRi ? c.selectedLiuRi.date : ''
+    ].join('|');
+    return {
+      art: 'bazi',
+      artLabel: '四柱八字',
+      title,
+      chartKey,
+      chartContext,
+      promptText: `${chartContext}\n\n${guide}`
+    };
+  }
+
+  async function copyBaziAiPrompt(btn) {
+    const payload = buildBaziAiPayload();
+    if (!payload) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(payload.promptText);
+      } else {
+        throw new Error('no_clipboard');
+      }
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = payload.promptText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showBaziToast('已复制问盘提示词');
+    if (btn) {
+      btn.classList.add('is-copied');
+      btn.textContent = '已复制 ✓';
+      setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btn.textContent = '复制问盘';
+      }, 1800);
+    }
+  }
+
+  summaryCard.addEventListener('click', (e) => {
+    const cpBtn = e.target.closest('#btnCopyBaziAiPrompt');
+    if (cpBtn) {
+      e.stopPropagation();
+      copyBaziAiPrompt(cpBtn);
+    }
+  });
+
+  window.__getChartAiPrompt = buildBaziAiPayload;
 
   // ==================== 启动初始化（支持可选 URL 参数直达指定盘/页签/流月/流日/章节） ====================
   initDateSelectors();

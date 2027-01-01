@@ -1451,6 +1451,55 @@
       min-height: 36px;
     }
   }
+  .qmly-ai-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 0 2px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    background: #f8fafc;
+  }
+  .qmly-ai-bar-lbl {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .qmly-ai-bar-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .qmly-ai-copy-btn {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    color: #111827;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .qmly-ai-copy-btn:hover {
+    border-color: #1d7a46;
+    color: #1d7a46;
+    background: rgba(29, 122, 70, 0.06);
+  }
+  .qmly-ai-copy-btn.is-copied {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    color: #15803d;
+  }
 
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -1645,6 +1694,13 @@
       <!-- 纯净 3×3 九宫盘 -->
       <div class="qm-grid" id="qmGrid" role="grid" aria-label="奇门遁甲九宫盘"></div>
 
+      <div class="qmly-ai-bar" id="qmAiBar">
+        <span class="qmly-ai-bar-lbl">问盘工具</span>
+        <div class="qmly-ai-bar-acts">
+          <button type="button" class="qmly-ai-copy-btn" id="btnCopyQmAiPrompt">复制问盘</button>
+        </div>
+      </div>
+
       <!-- 唯一无框阅读区 + iOS 4 段槽 -->
       <div class="reader-wrap">
         <div class="seg-4" id="qmReaderSeg" role="tablist">
@@ -1758,6 +1814,13 @@
 
       <!-- 六爻六行纯净书卷盘 -->
       <div class="ly-board" id="lyBoard"></div>
+
+      <div class="qmly-ai-bar" id="lyAiBar">
+        <span class="qmly-ai-bar-lbl">问盘工具</span>
+        <div class="qmly-ai-bar-acts">
+          <button type="button" class="qmly-ai-copy-btn" id="btnCopyLyAiPrompt">复制问盘</button>
+        </div>
+      </div>
 
       <!-- 唯一无框阅读区 + iOS 4 段槽 -->
       <div class="reader-wrap">
@@ -7282,6 +7345,75 @@ function formatLiuyaoText(res) {
       reader.readAsText(file);
       e.target.value = '';
     });
+
+    function buildQmLyAiPayload() {
+      if (state.mode === 'qimen') {
+        if (!state.qm.result) return null;
+        const r = state.qm.result;
+        const chartContext = formatQimenText(r);
+        const guide = '以上是已严格核准的时家转盘奇门遁甲排盘账本（含值符值使、九宫星门神仪、十干克应与击刑门迫空马标记），无需重新排盘。请严格按正统时家奇门理法，用平实客观的大白话帮我重点推演：1. 值符值使与核心用神宫的吉凶定性；2. 盘面击刑/门迫/空亡/驿马等关键卡点与化解；3. 事态推进时机与务实操作建议。';
+        const title = `${r.juInfo.dun}${r.juInfo.ju}局 · ${r.zhiFu.star}/${r.zhiShi.door}${state.qm.question ? ' · ' + state.qm.question.trim().slice(0, 14) : ''}`;
+        const chartKey = `qimen|${r.calendar.solar.str}|${r.juInfo.methodLabel}|${r.juInfo.dun}${r.juInfo.ju}|${r.hostPalace}|${state.qm.question || ''}`;
+        return {
+          art: 'qimen',
+          artLabel: '时家奇门',
+          title,
+          chartKey,
+          chartContext,
+          promptText: `${chartContext}\n\n${guide}`
+        };
+      }
+      if (!state.ly.result) return null;
+      const r = state.ly.result;
+      const chartContext = formatLiuyaoText(r);
+      const guide = '以上是已严格核准的六爻纳甲排盘账本（含本卦变卦、六亲世应、伏神飞神、月日旺衰、空破暗动与动爻化象），无需重新排盘。请严格按《增删卜易》《卜筮正宗》正统六爻理法，用平实客观的大白话帮我重点推演：1. 核心用神与世应强弱关系，直给成败定性；2. 动爻、暗动、伏神及旬空月破的现实含义；3. 事情应期窗口与当下最稳妥的行动建议。';
+      const title = `${r.benGua.name}${r.hasChange && r.bianGua ? ' → ' + r.bianGua.name : '（静卦）'} · ${r.topic}`;
+      const chartKey = `liuyao|${r.calendar.solar.str}|${state.ly.lines.join('')}|${r.topic}|${state.ly.question || ''}`;
+      return {
+        art: 'liuyao',
+        artLabel: '六爻纳甲',
+        title,
+        chartKey,
+        chartContext,
+        promptText: `${chartContext}\n\n${guide}`
+      };
+    }
+
+    async function copyQmLyAiPrompt(btn) {
+      const payload = buildQmLyAiPayload();
+      if (!payload) {
+        showToast('请先排盘后再复制问盘提示词');
+        return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(payload.promptText);
+        } else {
+          throw new Error('no_clipboard');
+        }
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = payload.promptText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast('已复制问盘提示词 ✓');
+      if (btn) {
+        btn.classList.add('is-copied');
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => { btn.classList.remove('is-copied'); btn.textContent = '复制问盘'; }, 1800);
+      }
+    }
+
+    const btnCopyQm = document.getElementById('btnCopyQmAiPrompt');
+    if (btnCopyQm) btnCopyQm.addEventListener('click', () => copyQmLyAiPrompt(btnCopyQm));
+    const btnCopyLy = document.getElementById('btnCopyLyAiPrompt');
+    if (btnCopyLy) btnCopyLy.addEventListener('click', () => copyQmLyAiPrompt(btnCopyLy));
+    window.__getChartAiPrompt = buildQmLyAiPayload;
 
     // 首次渲染：默认清爽停在第 1 步
     renderShichenGrid();
